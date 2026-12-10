@@ -1,11 +1,11 @@
 {
  "id": "visuals",
- "version": "0.5",
+ "version": "0.5.1",
  "title": "VISUALS: beat radar, a pet, screen effects, screensavers, a clock and a scope",
  "category": "Looks",
  "license": "GPL-2.0-or-later",
  "author": "Cere, made with Claude",
- "description": "Eye candy. Master pages (FUNC + LFO, then LEFT/RIGHT): RDR a beat radar, PET a creature that lives on your music, SCR the screen effects (CRT, inverted flashes, VHS noise, snow when stopped, a beat border, scanlines, a FILL glitch, DJ filter vision), SAV the screensaver (starfield, bouncing logo with your own word, pipes, falling rain, lava lamp, ferrofluid, Game of Life, Lissajous), CLK tempo, pattern, track and a tap meter, SCP a scope, XY view and spectrum, and ART: the art live, rain or a storm with lightning on accents, big track names on hits, the whole screen inverted, a start-up splash and your word as a name tag. With LED COLORS 1.0+ the trig keys follow the screensaver. Settings saved. Needs seq-events; works with djfilter 0.6+.",
+ "description": "Eye candy. Master pages (FUNC + LFO, then LEFT/RIGHT): RDR a beat radar, PET a creature that lives on your music, SCR the screen effects (CRT, inverted flashes, VHS noise, snow when stopped, a beat border, scanlines, a FILL glitch, DJ filter vision), SAV the screensaver (starfield, bouncing logo with your own word, pipes, falling rain, lava lamp, ferrofluid, Game of Life, Lissajous), CLK tempo, pattern, track and a tap meter, SCP a scope, XY view and spectrum, and ART: the art live, rain or a storm with lightning on accents, big track names on hits, the whole screen inverted, a start-up splash and your word as a name tag. With LED COLORS 1.0+ the trig keys follow the screensaver. Settings saved. Needs seq-events; works with djfilter 0.6+. 0.5.1: without FILL in the build, YES+NO starts the FILL glitch again (at amount 50); the DJ filter link checks the same way.",
  "device": "digitakt-mk1",
  "os": "1.54",
  "sources": [
@@ -169,6 +169,7 @@
  },
  "weak": [
   "djfilter_kv",
-  "fill_kv"
+  "fill_kv",
+  "vs_absent"
  ]
 }

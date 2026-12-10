@@ -800,14 +800,19 @@ static int32_t flash, was_playing, power_anim, power_dir, glitch, glitch_y;   /*
 #define POWER_FRAMES 14
 
 /* 0.4: the DJ filter (djfilter 0.6+, if it's in the build): how much it cuts at each end, 0-127 */
+/* 0.5.1: a weak import that nothing in the build defines is not 0 but core's core_zero (16 zero bytes), so
+ * "if (!fill_kv)" never saw FILL missing: YES+NO never started the FILL glitch, and its amount read 0, not 50.
+ * vs_absent is exported by no mod, so it always lands where a missing import does: compare with it. */
+extern volatile uint8_t vs_absent[] __attribute__((weak));
+#define VS_IN_BUILD(p) ((p) && (const volatile void *)(p) != (const volatile void *)vs_absent)
 extern volatile int8_t djfilter_kv[] __attribute__((weak));
 /* FILL 0.3+ (if it's in the build): [0] playing, [1] its amount; without it, YES + NO held */
 extern volatile int32_t fill_kv[] __attribute__((weak));
-static int32_t fill_active(void) { return fill_kv ? fill_kv[0] != 0 : yes_held && no_held; }
+static int32_t fill_active(void) { return VS_IN_BUILD(fill_kv) ? fill_kv[0] != 0 : yes_held && no_held; }
 static void dj_cut(int32_t *lo, int32_t *hi)
 {
     *lo = *hi = 0;
-    if (!djfilter_kv) return;
+    if (!VS_IN_BUILD(djfilter_kv)) return;
     int32_t f = djfilter_kv[0], type = djfilter_kv[2], mix = djfilter_kv[7];
     if (type <= 1) { if (f < 64) *hi = (64 - f) * 2; else *lo = (f - 64) * 2; }
     else if (type <= 3) *hi = 127 - f;
@@ -851,7 +856,7 @@ void vs_draw(void *bmp, void *ctrl)
         for (int32_t i = 0; i < n; i++) { int32_t x = (int32_t)rnd(128), y = (int32_t)rnd(64); fw_fillrect(bmp, x, y, x, y, -1); }
     }
     if ((lnk == LNK_FILL || lnk == LNK_BOTH) && fill_active()) {   /* glitch while FILL plays, as wild as its amount */
-        int32_t amt = fill_kv ? fill_kv[1] : 50, n = 1 + amt * 7 / 100, wide = 6 + amt * 50 / 100;
+        int32_t amt = VS_IN_BUILD(fill_kv) ? fill_kv[1] : 50, n = 1 + amt * 7 / 100, wide = 6 + amt * 50 / 100;
         for (int32_t i = 0; i < n; i++) {
             int32_t y = (int32_t)rnd(62), x = (int32_t)rnd(100);
             fw_fillrect(bmp, x, y, x + 4 + (int32_t)rnd((uint32_t)wide), y + (int32_t)rnd(amt > 60 ? 3 : 2), -1);
