@@ -4,7 +4,7 @@ Eye candy for the Digitakt: a beat radar, a little creature that lives on your m
 effects, screensavers, a clock, a scope and live art. (Snake and Pong moved to
 [DigiARCADE](https://github.com/ceredmeat/DigiArcade) in 0.4.)
 
-- **Mod:** `visuals` 0.5.1, for Elekloader
+- **Mod:** `visuals` 0.5.2, for Elekloader
 - **Digitakt MKI, OS 1.54 only**
 - **Needs in the build:** `core` (4.2 or later) and `seq-events`
 - **Works with:** LED COLORS 1.0+ (the trig keys follow the screensaver and the storm), FILL and
@@ -65,7 +65,7 @@ brings your screen back.
 
 | Knob | Name | What it does |
 |---|---|---|
-| A | **SAV** | OFF, **STR** starfield, **LGO** a bouncing logo, **PIP** pipes, **RAN** falling rain, **LAV** lava lamp, **FER** ferrofluid, **LIF** Game of Life (your hits plant new cells), **LIS** Lissajous, **STM** a storm. |
+| A | **SAV** | OFF, **STR** starfield, **LGO** a bouncing logo, **PIP** pipes, **RAN** falling rain, **LAV** lava lamp, **FER** ferrofluid, **LIF** Game of Life (your hits plant new cells), **LIS** Lissajous, **STM** a storm over snowy mountains. |
 | B | **TIM** | How long before it starts: 30 s, 1, 2, 5 or 10 minutes. |
 | C | **PLY** | ON lets it start while the pattern plays too; OFF only when stopped. |
 | D | **TXT** | The bouncing logo's word, or **OWN** for your own. |
@@ -87,7 +87,7 @@ Knob **A** picks **SCOPE** (the waveform of the mix), **XY** (left against right
 
 | Knob | Name | What it does |
 |---|---|---|
-| A | **ART** | The art on this page: LAV, FER, LIF, LIS or **STM** (a storm: clouds, hills, slanting rain and lightning). |
+| A | **ART** | The art on this page: LAV, FER, LIF, LIS or **STM** (a storm: snowy peaks over a lake, pines, a drifting cloud bank, slanting rain and lightning). |
 | B | **RAIN** | Over every screen: **RAN** rain, or **STM** a storm whose lightning flashes the screen inverted. |
 | C | **NAME** | A track's name in big letters on its hits: **ACC** (loud hits) or **ALL**. |
 | D | **INV** | The whole screen inverted. |
@@ -116,6 +116,7 @@ pattern is stopped**, so it never distracts you while you play or record.
 
 | Version | What changed |
 |---|---|
+| 0.5.2 | The STORM is a new scene: snowy peaks over a lake at night with pines on the near hills. Close strikes white out the sky behind the peaks (the mountains stand out black) with a forked bolt reflected in the water; far-off ones light the clouds from inside. |
 | 0.5.1 | Fix: the FILL / DJ FILTER glitch link no longer reads a missing FILL or DJ FILTER mod as present (it could trigger glitches on its own after a machine switch). |
 | 0.5 | New pages: SAV (screensavers), CLK (clock and tap meter), SCP (scope, XY, spectrum) and ART (live art, rain and storm overlays, big track names, splash, name tag). SCR gets VHS, snow, a beat border, scanlines and the FILL / DJ FILTER glitch link. The radar's blips ping and fade like a sonar. The trig keys follow the screensaver with LED COLORS. |
 | 0.4 | Snake and Pong moved to DigiARCADE. |

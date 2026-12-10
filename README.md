@@ -56,7 +56,7 @@ Each mod is its own `.elemod`: pick the ones you want in Elekloader, build your 
 
 | Mod | File | What it does | Needs |
 |---|---|---|---|
-| VISUALS | `visuals-0.5.1.elemod` | A beat radar, a pet that lives on your music, screen effects (CRT, flashes, VHS, snow, scanlines), screensavers, a clock, a scope and live art with a storm | core, seq-events |
+| VISUALS | `visuals-0.5.2.elemod` | A beat radar, a pet that lives on your music, screen effects (CRT, flashes, VHS, snow, scanlines), screensavers, a clock, a scope and live art with a storm | core, seq-events |
 | DASH | `dash-0.2.elemod` | The active track's SRC, LFO, filter and amp values on one screen, as bars, with the last one that moved named | core |
 | HELP | `help-0.1.elemod` | A mini manual on a master page: a card of keys and knobs for each mod in your build | core |
 | REAL UNITS | `realunits-0.2.elemod` | Filter FREQ in Hz, envelope times in ms/s, LFO speed as a cycle length or Hz | core |
