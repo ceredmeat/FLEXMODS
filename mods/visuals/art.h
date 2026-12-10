@@ -183,7 +183,7 @@ static void bolt_strike(void)
     if (kind < 40) {                              /* close */
         int32_t x = 20 + (int32_t)rnd(88);
         for (int32_t k = 0; k < 8; k++) { x += (int32_t)rnd(13) - 6; bolt_x[k] = ui_clamp(x, 2, 125); }
-        bolt_t = 8;
+        bolt_t = 14;                              /* about half a second on screen */
         pulse(0, now, 0);
         if (rnd(2)) pulse(1, now + 5 + rnd(4), 2); /* an afterglow */
     } else if (kind < 75) { st_gx = 8 + (int32_t)rnd(112); pulse(0, now, 2 + (int32_t)rnd(2)); }   /* far off */
@@ -264,6 +264,9 @@ static void art_storm(void *bmp, int32_t x0, int32_t y0, int32_t w, int32_t h)
         int32_t a = isin(xs * 3 + t / 2), b = isin(xs * 7 - t);
         st_cd[x] = (int16_t)ui_clamp(cl * 2 / 3 + (a < 0 ? -a : a) * cl / 400 - (b < 0 ? -b : b) * cl / 700, 2, cl);
     }
+    /* the flash: the whole sky behind the peaks goes white, clouds and all. Painted first, in one pass, and the
+     * clouds skipped, so a flash frame is quick to draw: drawn last it could tear at the top of the screen */
+    if (inv) for (int32_t x = 0; x < w; x++) fw_fillrect(bmp, x0 + x, st_far[x] + 1, x0 + x, top, 1);
     /* the far range: a lit ridge, snow on the high parts, a dim edge on the shaded slopes */
     for (int32_t x = 0; x < w; x++) {
         int32_t r = st_far[x], p = x ? st_far[x - 1] : r;
@@ -300,42 +303,49 @@ static void art_storm(void *bmp, int32_t x0, int32_t y0, int32_t w, int32_t h)
         for (int32_t x = (13 - off % 13) % 13; x < w; x += 13)
             fw_fillrect(bmp, x0 + x, y0 + lake - 2 - r, x0 + (x + len - 1 < w ? x + len - 1 : w - 1), y0 + lake - 2 - r, 1);
     }
-    /* the cloud bank: grey, with a billowed lit underside */
-    for (int32_t y = top; y > top - cl; y -= 2)
+    /* the cloud bank: grey, with a billowed lit underside (not in a flash: the sky is white) */
+    if (!inv) for (int32_t y = top; y > top - cl; y -= 2)
         for (int32_t x = 0; x < w; ) {
             if (top - st_cd[x] >= y) { x++; continue; }
             int32_t s0 = x;
             while (x < w && top - st_cd[x] < y) x++;
             fw_fillrect(bmp, x0 + s0, y, x0 + x - 1, y, 1);
         }
-    for (int32_t x = 0; x < w; x++) fw_fillrect(bmp, x0 + x, top - st_cd[x], x0 + x, top - st_cd[x], 1);
+    if (!inv) for (int32_t x = 0; x < w; x++) fw_fillrect(bmp, x0 + x, top - st_cd[x], x0 + x, top - st_cd[x], 1);
     int32_t lit = sky();                          /* a far-off strike lights the clouds from inside */
     if (!inv && bolt_t == 0 && lit <= 3) {
         int32_t gx = st_gx * w / 128, gw = w / 6, every = lit + 2;
         for (int32_t x = gx - gw < 0 ? 0 : gx - gw; x < w && x < gx + gw; x++)
             for (int32_t y = top - st_cd[x] + 1; y <= top; y++) if ((x + y) % every == 0) fw_fillrect(bmp, x0 + x, y, x0 + x, y, 1);
     }
-    /* the flash: the whole sky behind the peaks goes white, clouds and all */
-    if (inv) for (int32_t x = 0; x < w; x++) fw_fillrect(bmp, x0 + x, st_far[x] + 1, x0 + x, top, 1);
     /* the rain, slanting in the wind (dark against the flash) */
     for (int32_t i = 0; i < DROPS; i++) {
         int32_t y = y0 + drop_y[i] * h / 64, x = x0 + (drop_x[i] + (63 - drop_y[i]) / 4) * w / 128;
         if (y < y0 + lake || y >= top - cl || x >= x0 + w - 1) continue;
         st_line(bmp, x, y, x + 1, y + 2, inv && y > st_far[x - x0] ? 0 : 1);
     }
-    /* a close strike: the bolt from the cloud base to the ridge, doubled, with a branch */
+    /* a close strike: the bolt from the cloud base to the ridge, with a branch. Lit, it gets a dark edge so it
+     * stands out over the snow, and thins out as it fades; in the flash it is a dark line on the white sky */
     if (bolt_t > 0) {
-        int32_t c = inv ? 0 : 1, bx[8];
+        int32_t c = inv ? 0 : 1, wide = bolt_t > 4, bx[8];
         for (int32_t k = 0; k < 8; k++) bx[k] = x0 + bolt_x[k] * w / 128;
         int32_t from = top - cl * 2 / 3, to = st_far[ui_clamp(bx[7] - x0, 0, w - 1)];
-        for (int32_t k = 0; k < 7; k++) {
-            int32_t ya = from - k * (from - to) / 7, yb = from - (k + 1) * (from - to) / 7;
-            st_line(bmp, bx[k], ya, bx[k + 1], yb, c);
-            st_line(bmp, bx[k] + 1, ya, bx[k + 1] + 1, yb, c);
+        int32_t ya = from - 2 * (from - to) / 7, b1 = bx[2] + w / 14, b2 = bx[2] + w / 10, yb1 = ya - h / 10, yb2 = ya - h / 6;
+        if (!inv) {                               /* the dark edge first */
+            for (int32_t k = 0; k < 7; k++) {
+                int32_t y1 = from - k * (from - to) / 7, y2 = from - (k + 1) * (from - to) / 7;
+                st_line(bmp, bx[k] - 1, y1, bx[k + 1] - 1, y2, 0);
+                st_line(bmp, bx[k] + 1 + wide, y1, bx[k + 1] + 1 + wide, y2, 0);
+            }
+            st_line(bmp, bx[2] - 1, ya, b1 - 1, yb1, 0); st_line(bmp, b1 - 1, yb1, b2 - 1, yb2, 0);
         }
-        int32_t ya = from - 2 * (from - to) / 7;
-        st_line(bmp, bx[2], ya, bx[2] + w / 14, ya - h / 10, c);
-        st_line(bmp, bx[2] + w / 14, ya - h / 10, bx[2] + w / 10, ya - h / 6, c);
+        for (int32_t k = 0; k < 7; k++) {
+            int32_t y1 = from - k * (from - to) / 7, y2 = from - (k + 1) * (from - to) / 7;
+            st_line(bmp, bx[k], y1, bx[k + 1], y2, c);
+            if (wide) st_line(bmp, bx[k] + 1, y1, bx[k + 1] + 1, y2, c);
+        }
+        st_line(bmp, bx[2], ya, b1, yb1, c);
+        st_line(bmp, b1, yb1, b2, yb2, c);
         if (inv) for (int32_t k = 0; k < lake - 1; k += 2)   /* and on the water */
             fw_fillrect(bmp, bx[7] + (k & 2) - 1, y0 + lake - 2 - k, bx[7] + (k & 2) - 1, y0 + lake - 2 - k, 1);
     }
